@@ -1,6 +1,6 @@
 import {createHash, randomBytes, randomUUID} from "node:crypto";
 import {fromNodeHeaders} from "better-auth/node";
-import {appOrigin, authAvailable, getAuth, googleAvailable} from "../server/auth.js";
+import {appOrigin, authAvailable, getAuth, googleAvailable, turnstileAvailable} from "../server/auth.js";
 import {db, transaction} from "../server/db.js";
 
 const ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -240,6 +240,7 @@ export default async function handler(req, res) {
     const user = session?.user;
     if (req.method === "GET" && action === "session") {
       return send(res, 200, {available: true, googleAvailable,
+        turnstileSiteKey: turnstileAvailable ? process.env.TURNSTILE_SITE_KEY : null,
         user: user ? {id: user.id, name: user.name, email: user.email} : null});
     }
     if (!user) fail(401, "Vui lòng đăng nhập.");

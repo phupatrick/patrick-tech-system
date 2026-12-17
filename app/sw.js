@@ -1,8 +1,8 @@
 "use strict";
 
-const APP_CACHE = "patrick-tech-app-v2";
+const APP_CACHE = "patrick-tech-app-v3";
 const scope = new URL(self.registration.scope);
-const files = ["", "index.html", "styles.css", "app.js", "install.js",
+const files = ["", "index.html", "styles.css", "app.js", "install.js", "workspace.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png"].map(file => new URL(file, scope).href);
 
 self.addEventListener("install", event => {

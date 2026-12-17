@@ -6,6 +6,7 @@ export const appOrigin = new URL(process.env.PTC_APP_ORIGIN ||
   (process.env.VERCEL ? productionSite : "http://127.0.0.1:4317")).origin;
 export const authAvailable = databaseAvailable && Boolean(process.env.PTC_AUTH_SECRET?.length >= 32);
 export const googleAvailable = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+export const turnstileAvailable = Boolean(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
 let auth;
 
 export function getAuth() {

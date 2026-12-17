@@ -509,6 +509,10 @@ html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #wo
       <div class="f"><label for="f_target">Mục tiêu bài/ngày</label><input id="f_target" type="number" min="0" max="50" step="1" value="2"></div>
       <div class="f wide"><label for="f_times">Khung giờ đăng ưa thích</label><input id="f_times" placeholder="08:00, 20:00"></div>
       <div class="f wide"><div class="row"><input type="checkbox" id="f_conn"><label for="f_conn" style="font-weight:500">Đã đăng nhập trên nền tảng (tự xác nhận)</label></div></div>
+      <div class="f"><label for="f_audience">Đối tượng mục tiêu</label><input id="f_audience" maxlength="100" placeholder="Ví dụ: Nhân viên văn phòng"></div>
+      <div class="f"><label for="f_topic">Chủ đề</label><input id="f_topic" maxlength="100" placeholder="Ví dụ: Công cụ AI"></div>
+      <div class="f"><label for="f_country">Quốc gia</label><input id="f_country" maxlength="80" placeholder="Ví dụ: Việt Nam"></div>
+      <div class="f"><label for="f_keywords">Từ khóa</label><input id="f_keywords" maxlength="220" placeholder="Ví dụ: AI, ứng dụng, năng suất"></div>
       <div class="f wide"><label for="f_cred">Nơi lưu thông tin đăng nhập <span class="muted" style="font-weight:400">(chỉ ghi tên nơi lưu, ví dụ "Bitwarden – mục TikTok Patrick". Không ghi mật khẩu)</span></label><input id="f_cred" placeholder="Trình quản lý mật khẩu – tên mục"></div>
       <div class="f wide"><div class="row"><input type="checkbox" id="f_auto"><label for="f_auto" style="font-weight:500">Cho phép tự đăng khi có tích hợp</label></div></div>
       <div class="f wide"><label for="f_note">Ghi chú <span class="muted" style="font-weight:400">(định hướng nội dung, lưu ý chính sách, nơi lưu thông tin truy cập — không ghi mật khẩu)</span></label><textarea id="f_note"></textarea></div>
@@ -565,6 +569,7 @@ html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #wo
 </div>
 
 
+<script src="./workspace.js"></script>
 <script>
 (function(){
 "use strict";
@@ -650,6 +655,7 @@ const uid = prefix => prefix + (globalThis.crypto?.randomUUID?.() ??
 let data = emptyState();
 let {channels, posts, queue, contents, products, runs} = data;
 let rawData = null;
+let workspaceApp = null;
 
 function setData(next){
   data = next;
@@ -697,6 +703,7 @@ function bannerError(message){
 }
 function commit(next){
   if (artifactDB) return cloudCommit(next);
+  if (workspaceApp?.active()) return workspaceApp.save(next);
   try {
     if (localStorage.getItem(LS) !== rawData) {
       throw new Error("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.");
@@ -774,7 +781,7 @@ $("#backupFile").addEventListener("change", async event => {
   }
 });
 window.addEventListener("storage", event => {
-  if (artifactDB || event.key !== LS) return;
+  if (artifactDB || workspaceApp?.active() || event.key !== LS) return;
   try {
     setData(event.newValue === null ? emptyState() : readData(event.newValue));
     rawData = event.newValue;
@@ -834,7 +841,7 @@ const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
 let filterP="all", filterS="all", filterR="all", qFilter="open";
 function renderAll(){
   if(current.view==="overview"){renderTiles();renderPlatforms();renderMatrix();renderAlerts()}
-  else if(current.view==="channels"){renderFilters();renderRows()}
+  else if(current.view==="channels"){renderFilters();renderChannelClassifiers();renderRows()}
   else if(current.view==="channel")renderDetail();
   else if(current.view==="schedule"){renderQueue();renderLog()}
   else if(current.view==="content")renderContent();
@@ -920,20 +927,48 @@ function renderFilters(){
   ROLE_O.forEach(r=>f.push('<button class="chip" data-f="r" data-val="'+r+'" aria-pressed="'+(filterR===r)+'">'+esc(ROLE[r])+" ("+channels.filter(c=>c.role===r).length+")</button>"));
   $("#filters").innerHTML=f.join("");
 }
-function visible(){
-  return channels.filter(c=>(filterP==="all"||c.platform===filterP)&&(filterS==="all"||c.status===filterS)&&(filterR==="all"||c.role===filterR))
-    .sort((a,b)=>(PO.indexOf(a.platform)-PO.indexOf(b.platform))||String(a.name||"").localeCompare(String(b.name||""),"vi"));
+const classifiers = {filterAudience:"audience", filterTopic:"topic", filterCountry:"country"};
+const searchText = value => String(value || "").toLocaleLowerCase("vi").normalize("NFD")
+  .replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
+function renderChannelClassifiers(){
+  for (const [control, field] of Object.entries(classifiers)) {
+    const select = $("#" + control);
+    const current = select.value;
+    const values = [...new Set(channels.map(channel => channel[field]).filter(value => typeof value === "string" && value))];
+    values.sort((a,b) => a.localeCompare(b,"vi"));
+    select.replaceChildren(new Option("Tất cả", ""), ...values.map(value => new Option(value,value)));
+    if (values.includes(current)) select.value = current;
+  }
 }
+function visible(){
+  const keyword = searchText($("#filterKeyword").value.trim());
+  const active = Object.entries(classifiers).map(([control, field]) => [field, $("#" + control).value]);
+  return channels.filter(c => (filterP==="all"||c.platform===filterP) && (filterS==="all"||c.status===filterS)
+      && (filterR==="all"||c.role===filterR) && active.every(([field, value]) => !value || c[field]===value)
+      && (!keyword || searchText([c.name,c.handle,c.keywords,c.audience,c.topic,c.country].join(" ")).includes(keyword)))
+    .sort((a,b) => (PO.indexOf(a.platform)-PO.indexOf(b.platform)) || (ROLE_O.indexOf(a.role)-ROLE_O.indexOf(b.role))
+      || String(a.name||"").localeCompare(String(b.name||""),"vi"));
+}
+for (const control of Object.keys(classifiers)) $("#" + control).addEventListener("change", renderRows);
+$("#filterKeyword").addEventListener("input", renderRows);
 const pb=p=>{const x=P[p]||{name:p,v:"--acc"};
   return '<span class="pbadge" style="color:var('+x.v+')"><span class="dot" style="background:var('+x.v+')"></span>'+esc(x.name)+"</span>"};
 
 function renderRows(){
-  $("#chEmpty").hidden=channels.length>0;
-  $("#rows").innerHTML=visible().map(c=>{
+  const rows = visible();
+  $("#chEmpty").hidden=rows.length>0;
+  $("#chEmpty").textContent=channels.length ? "Không có kênh nào khớp bộ lọc." : "Chưa có kênh nào trong workspace.";
+  const counts = new Map();
+  for (const channel of rows) counts.set(channel.platform,(counts.get(channel.platform)||0)+1);
+  $("#rows").innerHTML=rows.map((c,index)=>{
     const tg=chTarget(c), got=postCount(c.id,today());
     const pend=queue.filter(q=>q.channelId===c.id&&(q.status==="scheduled"||q.status==="draft")).length;
-    return "<tr>"+
-      '<td><a class="link cname" href="#ch-'+esc(c.id)+'">'+esc(c.name)+"</a>"+(c.handle?'<div class="chandle">'+esc(c.handle)+"</div>":"")+"</td>"+
+    const heading = c.platform!==rows[index-1]?.platform
+      ? '<tr class="channel-group"><th colspan="9">'+pb(c.platform)+' · '+num(counts.get(c.platform))+' kênh</th></tr>' : "";
+    const tags = [c.audience,c.topic,c.country,c.keywords].filter(Boolean);
+    return heading+"<tr>"+
+      '<td><a class="link cname" href="#ch-'+esc(c.id)+'">'+esc(c.name)+"</a>"+(c.handle?'<div class="chandle">'+esc(c.handle)+"</div>":"")+
+      (tags.length?'<div class="channel-tags">'+tags.map(esc).join(" · ")+"</div>":"")+"</td>"+
       "<td>"+pb(c.platform)+"</td>"+
       "<td>"+esc(ROLE[c.role]||c.role||"")+(c.autoPost?' <span class="auto">AUTO</span>':"")+(c.connected?"":' <span class="st paused">Chưa đăng nhập</span>')+"</td>"+
       '<td class="num">'+num(c.followers)+'</td><td class="num">'+num(c.views30d)+"</td>"+
@@ -1101,6 +1136,7 @@ function openForm(ch){
   v("#f_followers",ch?(ch.followers||0):0);v("#f_views",ch?(ch.views30d||0):0);
   v("#f_watch",ch?(ch.watchHours||0):0);v("#f_target",ch&&ch.target!=null?ch.target:2);
   v("#f_times",ch?ch.bestTimes:"");v("#f_note",ch?ch.note:"");
+  for (const field of ["audience","topic","country","keywords"]) v("#f_"+field,ch?.[field]||"");
   $("#f_auto").checked=!!(ch&&ch.autoPost);
   $("#f_conn").checked=!!(ch&&ch.connected);
   $("#f_cred").value=ch?ch.credRef||"":"";
@@ -1113,12 +1149,14 @@ $("#form").addEventListener("submit",async e=>{
   const url=$("#f_url").value.trim();
   if(url&&!/^https:\/\//i.test(url)){$("#formErr").textContent="Đường dẫn phải bắt đầu bằng https://";return}
   if(/(mật khẩu|mat khau|password|pass|mk)\s*[:=]/i.test($("#f_cred").value+" "+$("#f_note").value)){$("#formErr").textContent="Có vẻ anh đang ghi mật khẩu. Chỉ ghi tên nơi lưu thông tin đăng nhập, không ghi mật khẩu vào đây.";return}
-  const ch={id:editing?editing.id:uid("c"),platform:$("#f_platform").value,kind:$("#f_kind").value,name:name,
+  const ch={...editing,id:editing?editing.id:uid("c"),platform:$("#f_platform").value,kind:$("#f_kind").value,name:name,
     handle:$("#f_handle").value.trim(),url:url,role:$("#f_role").value,status:$("#f_status").value,
     followers:Number($("#f_followers").value)||0,views30d:Number($("#f_views").value)||0,
     watchHours:Number($("#f_watch").value)||0,target:Number($("#f_target").value)||0,
     bestTimes:$("#f_times").value.trim(),autoPost:$("#f_auto").checked,
     connected:$("#f_conn").checked,credRef:$("#f_cred").value.trim(),
+    audience:$("#f_audience").value.trim(),topic:$("#f_topic").value.trim(),country:$("#f_country").value.trim(),
+    keywords:$("#f_keywords").value.split(",").map(value=>value.trim()).filter(Boolean).join(", "),
     note:$("#f_note").value.trim(),createdAt:editing&&editing.createdAt?editing.createdAt:today()};
   if (!put("channels", ch)) { $("#formErr").textContent = "Không lưu được kênh."; return; }
   $("#ov").hidden=true;editing=null;
@@ -1613,7 +1651,7 @@ $("#affPreview").addEventListener("submit", event => {
 $("#closeGenerate").onclick = () => $("#affDialog").close();
 
 const SCHEMA = [
-  ["channels", "platform, kind, name, handle, url, role, status, followers, views30d, watchHours, target, bestTimes, autoPost, connected, credRef, note, createdAt"],
+  ["channels", "platform, kind, name, handle, url, role, status, followers, views30d, watchHours, target, bestTimes, autoPost, connected, credRef, note, createdAt, audience, topic, country, keywords"],
   ["products", "source, url, readStatus, readError, readAt, readBy, name, price, highlights, description, imageNote, category, status, note, createdAt"],
   ["queue", "channelId, contentId, title, body, link, media, affLink, disclosure, scheduledAt, status, autoPost, postUrl, postedAt, error, agent, createdAt, updatedAt, productId, productAnchor, tiktokSound"],
   ["content", "title, topic, body, status, createdAt, productId, script"],
@@ -1887,6 +1925,40 @@ window.addEventListener("hashchange",route);
 route();
 boot();
 connectArtifact();
+if (!window.claude?.use && window.initWorkspacePanel) {
+  $("#workspaceBtn").hidden = false;
+  const localBanner = $("#stateBanner").innerHTML;
+  const decodeLocal = () => rawData ? readData(rawData) : null;
+  workspaceApp = window.initWorkspacePanel({
+    localSnapshot: decodeLocal,
+    beforeSwitch: async () => {
+      if (workerFolder) await $("#workerStop").onclick();
+      for (const id of ["ov","ovQ","ovC"]) $("#"+id).hidden=true;
+      if ($("#affDialog").open) $("#affDialog").close();
+      editing=editingQ=editingC=null;
+      for (const id of [...Object.keys(classifiers),"filterKeyword"]) $("#"+id).value="";
+      filterP=filterS=filterR="all";
+    },
+    preview: snapshot => { setData(snapshot); renderAll(); },
+    apply: (snapshot, member) => {
+      const banner = $("#stateBanner");
+      banner.dataset.error = "false";
+      if (member) {
+        document.documentElement.dataset.workspaceRole = member.role;
+        banner.textContent = member.name + " · " + ({owner:"Chủ workspace",editor:"Chỉnh sửa",viewer:"Chỉ xem"}[member.role]);
+        setData(snapshot ? readData(JSON.stringify(snapshot)) : {...emptyState(), channels:[]});
+      } else {
+        delete document.documentElement.dataset.workspaceRole;
+        banner.innerHTML = localBanner;
+        rawData = localStorage.getItem(LS);
+        setData(decodeLocal() || emptyState());
+      }
+      renderAll();
+      scheduleWorkerSync();
+    },
+    message: bannerError,
+  });
+}
 })();
 
 if (!window.claude?.use && location.protocol !== 'file:') {

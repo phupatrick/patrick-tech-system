@@ -5,6 +5,7 @@ const files = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
+  ["/workspace.js", ["workspace.js", "text/javascript; charset=utf-8"]],
   ["/install.js", ["install.js", "text/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/sw.js", ["sw.js", "text/javascript; charset=utf-8"]],
@@ -18,11 +19,23 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 createServer(async (request, response) => {
+  const path = request.url.split("?", 1)[0];
+  if (path === "/api/workspace" || path.startsWith("/api/auth/")) {
+    try {
+      const {default: handler} = path === "/api/workspace"
+        ? await import("./api/workspace.js") : await import("./api/auth/[...path].js");
+      await handler(request, response);
+    } catch (error) {
+      console.error("Local request:", error.code || error.name);
+      if (!response.headersSent) response.writeHead(500);
+      response.end();
+    }
+    return;
+  }
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" }).end();
     return;
   }
-  const path = request.url.split("?", 1)[0];
   const file = files.get(path);
   if (!file) {
     response.writeHead(404).end();

@@ -25,12 +25,15 @@ window.initWorkspacePanel = function initWorkspacePanel(ui) {
   }
 
   async function request(path, payload) {
+    const captcha = payload?.captchaToken;
+    const body = captcha ? Object.fromEntries(Object.entries(payload).filter(([key]) => key !== "captchaToken")) : payload;
     const res = await fetch(path, {
       cache: "no-store",
       credentials: "same-origin",
       ...(payload === undefined ? {} : {
-        method: "POST", headers: {"Content-Type": "application/json", "X-PTC-Workspace": "1"},
-        body: JSON.stringify(payload),
+        method: "POST", headers: {"Content-Type": "application/json", "X-PTC-Workspace": "1",
+          ...(captcha ? {"X-Captcha-Response": captcha} : {})},
+        body: JSON.stringify(body),
       }),
     });
     let data;
@@ -91,7 +94,7 @@ window.initWorkspacePanel = function initWorkspacePanel(ui) {
       });
     }
     if (challenge !== null) return;
-    challenge = window.turnstile.render("#wsTurnstile", {sitekey: config.turnstileSiteKey, theme: "auto"});
+    challenge = window.turnstile.render("#wsTurnstile", {sitekey: config.turnstileSiteKey, theme: "auto", action: "account"});
   }
 
   function applyRow(row) {
