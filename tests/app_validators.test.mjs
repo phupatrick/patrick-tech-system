@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 // Load the actual app validators so the browser and unit tests share one implementation.
 const html = readFileSync(new URL("../app/index.html", import.meta.url), "utf8");
-const source = html.slice(html.indexOf("const AFF_HOSTS ="), html.indexOf("function canonicalLink("));
+const source = html.slice(html.indexOf("const AFF_HOSTS ="), html.indexOf("/* END AFF VALIDATORS */"));
 const {detectSource, validateAffLink, canAttach} = vm.runInNewContext(
   source + "\n({detectSource, validateAffLink, canAttach});", {URL});
 

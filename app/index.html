@@ -7,7 +7,7 @@
 <meta name="description" content="Quản lý kênh, lịch đăng, kho nội dung và tiến độ kiếm tiền cho Patrick Tech.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1824">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9HtzjIHKsdBfNXUcWTBV1W9ub1H+Jpc7ZrIw50QTbH4='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ald0yO5kd3Kv9ngG+mf/HxJVvYenQtWsm01TusPTXyA='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -476,6 +476,37 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- Sản phẩm AFF ---------- */
+const AFF_HOSTS = {shopee: ["shopee.vn", "shope.ee", "shp.ee"], tiktokshop: ["tiktok.com"]};
+const AFF_NAMES = {shopee: "Shopee", tiktokshop: "TikTok Shop"};
+const AFF_PLATFORMS = {facebook: "shopee", threads: "shopee", tiktok: "tiktokshop"};
+const READ_LABELS = {pending: "Chờ Claude đọc", done: "Đã đọc", failed: "Lỗi đọc"};
+const SALE_LABELS = {active: "Đang bán", paused: "Tạm dừng", ended: "Đã kết thúc"};
+const AFF_FIELDS = {
+  name: "Tên sản phẩm", price: "Giá hiển thị", highlights: "Điểm nổi bật (mỗi dòng một ý)",
+  description: "Mô tả", imageNote: "Ghi chú hình ảnh", category: "Danh mục", note: "Ghi chú"
+};
+
+function detectSource(value) {
+  if (typeof value !== "string" || !value.startsWith("https://") || /[\\\u0000-\u0020]/.test(value)) return null;
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  if (url.username || url.password || (url.port && url.port !== "443")) return null;
+  for (const [source, hosts] of Object.entries(AFF_HOSTS)) {
+    if (hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) return source;
+  }
+  return null;
+}
+function validateAffLink(url, source) {
+  return Object.hasOwn(AFF_HOSTS, source) && detectSource(url) === source;
+}
+function canAttach(channel, product) {
+  return !!channel && !!product && ["content_aff", "aff"].includes(channel.role)
+    && Object.hasOwn(AFF_PLATFORMS, channel.platform)
+    && AFF_PLATFORMS[channel.platform] === product.source && validateAffLink(product.url, product.source);
+}
+/* END AFF VALIDATORS */
+
 const nf=new Intl.NumberFormat("vi-VN");
 const num=n=>nf.format(Math.max(0,Math.round(Number(n)||0)));
 
@@ -1206,35 +1237,6 @@ $("#themeBtn").addEventListener("click",()=>{
 try{const t=localStorage.getItem("ptcm_theme");if(t)document.documentElement.setAttribute("data-t",t)}catch(e){}
 
 /* BEGIN AFF AND WORKER */
-/* ---------- Sản phẩm AFF ---------- */
-const AFF_HOSTS = {shopee: ["shopee.vn", "shope.ee", "shp.ee"], tiktokshop: ["tiktok.com"]};
-const AFF_NAMES = {shopee: "Shopee", tiktokshop: "TikTok Shop"};
-const AFF_PLATFORMS = {facebook: "shopee", threads: "shopee", tiktok: "tiktokshop"};
-const READ_LABELS = {pending: "Chờ Claude đọc", done: "Đã đọc", failed: "Lỗi đọc"};
-const SALE_LABELS = {active: "Đang bán", paused: "Tạm dừng", ended: "Đã kết thúc"};
-const AFF_FIELDS = {
-  name: "Tên sản phẩm", price: "Giá hiển thị", highlights: "Điểm nổi bật (mỗi dòng một ý)",
-  description: "Mô tả", imageNote: "Ghi chú hình ảnh", category: "Danh mục", note: "Ghi chú"
-};
-
-function detectSource(value) {
-  if (typeof value !== "string" || !value.startsWith("https://") || /[\\\u0000-\u0020]/.test(value)) return null;
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  if (url.username || url.password || (url.port && url.port !== "443")) return null;
-  for (const [source, hosts] of Object.entries(AFF_HOSTS)) {
-    if (hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) return source;
-  }
-  return null;
-}
-function validateAffLink(url, source) {
-  return Object.hasOwn(AFF_HOSTS, source) && detectSource(url) === source;
-}
-function canAttach(channel, product) {
-  return !!channel && !!product && ["content_aff", "aff"].includes(channel.role)
-    && Object.hasOwn(AFF_PLATFORMS, channel.platform)
-    && AFF_PLATFORMS[channel.platform] === product.source && validateAffLink(product.url, product.source);
-}
 function canonicalLink(input) {
   const url = new URL(input);
   url.hash = "";
@@ -1364,7 +1366,7 @@ function contentPrompt(product, selected, video) {
     "Chỉ dùng thông tin được gửi. Không bịa thông số, đánh giá, lượt bán, giảm giá, quà tặng, chính hãng, bảo hành.",
     "Mỗi bài có 1 dòng ghi rõ có link tiếp thị liên kết và đúng 1 CTA nhẹ. Không câu tương tác, giật gân, né kiểm duyệt.",
     "Facebook 80–150 chữ, giọng chia sẻ kinh nghiệm. Threads dưới 60 chữ, tự nhiên. TikTok caption ngắn, có câu «sản phẩm gắn trong video».",
-    video ? "Viết kịch bản giọng nam AI, hook trong 3 giây. Mỗi cảnh có thời lượng, hình gợi ý, lời đọc. Nếu có TikTok, tổng thời lượng trên 60 giây."
+    video ? "Viết kịch bản giọng nam AI, hook trong 3 giây. Mỗi cảnh có thời lượng, hình gợi ý, lời đọc; cộng số giây các cảnh đúng bằng durationSec. Nếu có TikTok, tổng thời lượng trên 60 giây."
       : "Trả script là null.",
     "Chỉ trả JSON: {posts:[{channelId,title,body,hashtags:[]}],script:{hook,durationSec,scenes:[{seconds,visual,voiceover}],cta}|null}. Mỗi kênh một bài.",
     "DỮ LIỆU: " + JSON.stringify({
@@ -1466,7 +1468,9 @@ $("#affPreview").addEventListener("submit", event => {
     status: "draft", createdAt: at, productId: product.id, script};
   const entries = bundle.posts.map(({channelId}, index) => {
     const title = form.get("title" + index).trim();
-    const body = [form.get("body" + index).trim(), form.get("tags" + index).trim()].filter(Boolean).join("\n\n");
+    const copy = form.get("body" + index).trim();
+    const disclosure = copy.toLocaleLowerCase("vi").includes("tiếp thị liên kết") ? "" : "Bài viết có link tiếp thị liên kết.";
+    const body = copy ? [copy, disclosure, form.get("tags" + index).trim()].filter(Boolean).join("\n\n") : "";
     const channel = byId(channelId);
     return {id: uid("q"), channelId, contentId: content.id, productId: product.id,
       productAnchor: channel.platform === "tiktok", title, body, link: "", media: "", affLink: product.url,
