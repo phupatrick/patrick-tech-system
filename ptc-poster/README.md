@@ -28,7 +28,7 @@ Worker chọn tối đa một bài mỗi kênh trong một lượt. Một bài �
 
 ## Chọn nhạc khi đăng TikTok
 
-Trong lịch đăng, **Nhạc TikTok** lưu tên hoặc link âm thanh tham khảo. Khi đăng thủ công trong TikTok, mở **Thêm âm thanh** để chọn bản đang thịnh hành nếu phù hợp và để nhạc nền nhỏ hơn lời thoại. Có thể giữ giọng đọc hoặc âm thanh gốc có quyền sử dụng nếu không chọn nhạc. [Hướng dẫn thêm nhạc của TikTok](https://developers.tiktok.com/docs/en/content-posting-api-get-started)
+Trong lịch đăng, **Nhạc TikTok** lưu tên hoặc link âm thanh tham khảo. Khi đăng thủ công, mở **Thêm âm thanh**, chọn bản đang thịnh hành nếu phù hợp và giữ nguyên tiếng gốc của video. Đặt nhạc thêm ở **0%** nếu TikTok vẫn hiển thị tên âm thanh đã chọn trong bản xem trước. Nếu cần giữ nhạc ở mức nghe được, dùng âm lượng rất nhỏ hoặc giữ tiếng gốc. TikTok có tính đến âm thanh trong đề xuất, nhưng không công bố rằng thêm nhạc ở 0% làm tăng lượt xem. [Thêm nhạc](https://developers.tiktok.com/docs/en/content-posting-api-get-started) · [Cách TikTok đề xuất nội dung](https://support.tiktok.com/en/using-tiktok/exploring-videos/how-tiktok-recommends-content)
 
 Với bài AFF hoặc quảng bá, ưu tiên nhạc được phép tại Việt Nam trong [Thư viện nhạc thương mại](https://ads.tiktok.com/business/creativecenter/music/playList/pc/en). Bật nhãn nội dung thương mại và gắn sản phẩm khi có trong TikTok. [Hướng dẫn nhạc thương mại](https://ads.tiktok.com/resources/help/article/how-to-use-the-commercial-music-library) · [Nhãn nội dung](https://support.tiktok.com/en/business-and-creator/creator-and-business-accounts/promoting-a-brand-product-or-service)
 

@@ -7,7 +7,7 @@
 <meta name="description" content="Quản lý kênh, lịch đăng, kho nội dung và tiến độ kiếm tiền cho Patrick Tech.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1824">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DpLRvM3vcky+1xQ06YcUgkrvsNt/0+RcWXnAxYA5Fug='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3i224LIUaHzJaytUx62o0byB8l7od1zHXGY11RUYNZw='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -452,7 +452,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
         <legend>Nhạc TikTok</legend>
         <label for="q_tiktok_sound">Tên nhạc hoặc link âm thanh (tùy chọn)</label>
         <input id="q_tiktok_sound" maxlength="180" placeholder="Ghi lại âm thanh muốn dùng khi đăng" aria-describedby="qTikTokSoundHelp">
-        <p class="tiny muted" id="qTikTokSoundHelp">Khi đăng, chọn âm thanh đang thịnh hành trong TikTok nếu hợp video. Chỉnh nhạc nền nhỏ hơn lời thoại. Nếu không có bài phù hợp, dùng giọng đọc hoặc âm thanh gốc có quyền sử dụng.</p>
+        <p class="tiny muted" id="qTikTokSoundHelp">Khi đăng, thêm âm thanh thịnh hành nếu phù hợp và giữ nguyên tiếng gốc của video. Đặt nhạc thêm ở 0% nếu TikTok vẫn hiển thị bài nhạc đã chọn khi xem trước. Nếu cần giữ nhạc ở mức nghe được, chỉ dùng âm lượng rất nhỏ hoặc dùng tiếng gốc.</p>
         <p class="tiny muted">Với video AFF hoặc quảng bá, ưu tiên nhạc được phép tại Việt Nam trong <a class="link" href="https://ads.tiktok.com/business/creativecenter/music/playList/pc/en" target="_blank" rel="noopener noreferrer">Thư viện nhạc thương mại</a>. Bật nhãn nội dung thương mại và gắn sản phẩm nếu có.</p>
       </fieldset>
       <p class="f wide muted tiny" id="q_productHint" hidden></p>
@@ -1545,7 +1545,7 @@ function agentBrief() {
     "Ghi db_write merge kèm ifVersion: name, price (chuỗi giá như trang), highlights (3–6 dòng chỉ từ trang), description (tối đa 600 ký tự), imageNote, readStatus: 'done', readAt, readBy: 'claude'.",
     "Trang không đọc được hoặc thiếu dữ liệu: readStatus: 'failed' và readError ngắn. Không suy đoán. Ghi runs/<id> {at, agent, action:'read_products', result}.",
     "Không đăng bài có affLink sai nguồn; TikTok có productAnchor thì chờ người gắn sản phẩm trong app.",
-    "Nhạc TikTok: tiktokSound là ghi chú tùy chọn. Người đăng chọn âm thanh trong TikTok khi đăng, ưu tiên nhạc được phép tại Việt Nam trong Thư viện nhạc thương mại cho video AFF/quảng bá."
+    "Nhạc TikTok: tiktokSound là ghi chú tùy chọn. Khi đăng trong TikTok, giữ tiếng gốc, đặt nhạc thêm ở 0% nếu tên âm thanh vẫn hiện trong bản xem trước. Video AFF/quảng bá ưu tiên nhạc được phép tại Việt Nam trong Thư viện nhạc thương mại."
   ].join("\n");
 }
 $("#agentBrief").textContent = agentBrief();
