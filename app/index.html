@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-data-mode="closed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Quản lý kênh, lịch đăng, kho nội dung và tiến độ kiếm tiền cho Patrick Tech.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1824">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-y2ayW5pIiAwGK+qLkYzibSHno6/e9be87FboaPf8YWo=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NnZLvI74gYMxeh8KO7K4ld3KVWiyRVnZBY8bjL1Y2OE=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -239,8 +239,14 @@ select.ws-select { padding: 7px 10px; max-width: 100%; }
 .channel-classifiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); margin: 10px 0; gap: 8px; }
 .channel-group th { color: var(--ink); font-size: 13px; text-transform: none; border-top: 1px solid var(--line); }
 .channel-tags { color: var(--ink2); margin-top: 4px; font-size: 12px; }
+.channel-entry { margin-top: 6px; }
+.data-start { max-width: 620px; margin: 24px 0; }
+.data-start h1 { margin-top: 0; }
+html[data-data-mode="closed"] :is(nav.tabs, .view, #addBtn, #addPostBtn, #stateBanner),
+html:not([data-data-mode="closed"]) #dataStart,
+html:not([data-data-mode="local"]) #hideLocal { display: none !important; }
 html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #workerPair, #workerExport,
-  #workerImport, #importData, #productAdd, #rereadProduct, #generateProduct, #productEdit button,
+  #workerImport, #importData, #productAdd, #rereadProduct, #generateProduct, #productEdit button, #addChannelTemplates,
   [data-act="edit"], [data-act="del"], [data-act="plus"], [data-act="minus"],
   [data-act="qnew"], [data-act="qedit"], [data-act="qdel"], [data-act="qdone"], [data-act="qplatform"],
   [data-act="dplus"], [data-act="dminus"], [data-act="cspread"], [data-act="cedit"], [data-act="cdel"]) { display: none !important; }
@@ -259,6 +265,7 @@ html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #wo
       <span>Patrick Tech · Quản lý kênh<small>Facebook · YouTube · TikTok · Threads · X</small></span>
     </div>
     <button class="btn" id="workspaceBtn" hidden>Đăng nhập</button>
+    <button class="btn gh" id="hideLocal" type="button">Ẩn dữ liệu thiết bị</button>
     <button class="btn gh" id="themeBtn">Giao diện</button>
     <button class="btn" id="addPostBtn">Lên lịch bài</button>
     <button class="btn pri" id="addBtn">+ Thêm kênh</button>
@@ -278,6 +285,11 @@ html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #wo
 </nav>
 
 <main class="wrap">
+  <section class="box data-start" id="dataStart" aria-labelledby="dataStartTitle">
+    <h1 id="dataStartTitle">Mở dữ liệu Patrick Tech</h1>
+    <p id="dataStartHint" hidden>Đăng nhập và chọn Workspace để xem dữ liệu chung.</p>
+    <button class="btn" id="openLocalData" type="button">Dùng trên thiết bị</button>
+  </section>
   <div id="stateBanner" class="banner" role="status">Dữ liệu được lưu trên thiết bị này. Mở mục <a class="link" href="#agent">Dữ liệu</a> để sao lưu hoặc chuyển sang thiết bị khác.</div>
 
   <!-- ===== TỔNG QUAN ===== -->
@@ -313,6 +325,7 @@ html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #wo
       </table>
       <div class="empty" id="chEmpty" hidden>Chưa có kênh nào. Bấm <b>+ Thêm kênh</b> để bắt đầu.</div>
     </div>
+    <p><button class="btn sm" id="addChannelTemplates" type="button" hidden>Thêm 6 kênh mẫu</button></p>
     <p class="tiny muted" style="margin-top:10px">Bấm tên kênh để xem phân tích. Số follower, lượt xem và giờ xem được cập nhật thủ công.</p>
   </section>
 
@@ -630,6 +643,13 @@ const PLATFORM_STUDIO = new Map([
   ["threads", ["Threads", "https://www.threads.com/"]],
   ["x", ["X", "https://x.com/compose/post"]],
 ]);
+const PLATFORM_HOME = new Map([
+  ["facebook", "https://www.facebook.com/"],
+  ["youtube", "https://studio.youtube.com/"],
+  ["tiktok", "https://www.tiktok.com/tiktokstudio"],
+  ["threads", "https://www.threads.com/"],
+  ["x", "https://x.com/home"],
+]);
 const PO=["facebook","youtube","tiktok","threads","x"];
 const ROLE={content:"Content",content_aff:"Content + AFF",aff:"Chuyên AFF",business:"Bán hàng thương hiệu",support:"Hỗ trợ"};
 const ROLE_O=["content","content_aff","aff","business","support"];
@@ -656,20 +676,22 @@ const MONET={
 
 const LS = "ptcm_v1";
 const SLOT_TYPES = [
-  ["tiktok-content-aff", "tiktok", "Tài khoản doanh nghiệp", "content_aff"],
-  ["facebook-content", "facebook", "Hồ sơ cá nhân", "content"],
-  ["facebook-chuyen-aff", "facebook", "Trang (Page)", "aff"],
-  ["x-content", "x", "Hồ sơ cá nhân", "content"],
-  ["youtube-content", "youtube", "Kênh", "content"],
-  ["threads-content-aff", "threads", "Hồ sơ cá nhân", "content_aff"]
+  ["tiktok", "Tài khoản doanh nghiệp", "content_aff"],
+  ["facebook", "Hồ sơ cá nhân", "content"],
+  ["facebook", "Trang (Page)", "aff"],
+  ["x", "Hồ sơ cá nhân", "content"],
+  ["youtube", "Kênh", "content"],
+  ["threads", "Hồ sơ cá nhân", "content_aff"]
 ];
 const emptyState = () => ({
-  channels: SLOT_TYPES.map(([id, platform, kind, role]) => ({
-    id, platform, kind, role, name: P[platform].name + " · " + ROLE[role],
-    status: "building", target: 2, connected: false, autoPost: false
-  })),
-  posts: {}, queue: [], contents: [], products: [], runs: []
+  channels: [], posts: {}, queue: [], contents: [], products: [], runs: []
 });
+function channelTemplates() {
+  return SLOT_TYPES.map(([platform, kind, role]) => ({
+    id: uid("c"), platform, kind, role, name: P[platform].name + " · " + ROLE[role],
+    status: "building", target: 2, connected: false, autoPost: false
+  }));
+}
 const uid = prefix => prefix + (globalThis.crypto?.randomUUID?.() ??
   Date.now().toString(36) + Math.random().toString(36).slice(2));
 let data = emptyState();
@@ -724,6 +746,7 @@ function bannerError(message){
 function commit(next){
   if (artifactDB) return cloudCommit(next);
   if (workspaceApp?.active()) return workspaceApp.save(next);
+  if (document.documentElement.dataset.dataMode !== "local") return false;
   try {
     if (localStorage.getItem(LS) !== rawData) {
       throw new Error("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.");
@@ -740,11 +763,17 @@ function commit(next){
   scheduleWorkerSync();
   return true;
 }
-function boot(){
+function openLocalData(){
+  if (workspaceApp?.active() || artifactDB) return;
+  const banner = $("#stateBanner");
+  banner.innerHTML = localBanner;
+  banner.dataset.error = "false";
+  document.documentElement.dataset.dataMode = "local";
   try {
     rawData = localStorage.getItem(LS);
-    if (rawData !== null) setData(readData(rawData));
+    setData(rawData === null ? emptyState() : readData(rawData));
   } catch (err) {
+    setData(emptyState());
     bannerError("Không đọc được dữ liệu đã lưu. " + err.message);
   }
   renderAll();
@@ -801,7 +830,7 @@ $("#backupFile").addEventListener("change", async event => {
   }
 });
 window.addEventListener("storage", event => {
-  if (artifactDB || workspaceApp?.active() || event.key !== LS) return;
+  if (artifactDB || workspaceApp?.active() || event.key !== LS || document.documentElement.dataset.dataMode !== "local") return;
   try {
     setData(event.newValue === null ? emptyState() : readData(event.newValue));
     rawData = event.newValue;
@@ -860,6 +889,7 @@ const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
 /* ---------- render ---------- */
 let filterP="all", filterS="all", filterR="all", qFilter="open";
 function renderAll(){
+  if (document.documentElement.dataset.dataMode === "closed") return;
   if(current.view==="overview"){renderTiles();renderPlatforms();renderMatrix();renderAlerts()}
   else if(current.view==="channels"){renderFilters();renderChannelClassifiers();renderRows()}
   else if(current.view==="channel")renderDetail();
@@ -972,10 +1002,19 @@ $("#filterKeyword").addEventListener("input", renderRows);
 const pb=p=>{const x=P[p]||{name:p,v:"--acc"};
   return '<span class="pbadge" style="color:var('+x.v+')"><span class="dot" style="background:var('+x.v+')"></span>'+esc(x.name)+"</span>"};
 
+function channelLoginLink(channel) {
+  const home = PLATFORM_HOME.get(channel.platform);
+  if (!home) return "";
+  const businessPage = channel.platform === "facebook" && ["Trang (Page)", "Tài khoản doanh nghiệp"].includes(channel.kind);
+  const url = businessPage ? PLATFORM_STUDIO.get("facebook")[1] : home;
+  return '<a class="btn sm" href="'+url+'" target="_blank" rel="noopener noreferrer">Đăng nhập '+esc(P[channel.platform].name)+'</a>';
+}
+
 function renderRows(){
   const rows = visible();
   $("#chEmpty").hidden=rows.length>0;
-  $("#chEmpty").textContent=channels.length ? "Không có kênh nào khớp bộ lọc." : "Chưa có kênh nào trong workspace.";
+  $("#chEmpty").textContent=channels.length ? "Không có kênh nào khớp bộ lọc." : "Chưa có kênh nào. Thêm kênh của bạn hoặc dùng bộ mẫu.";
+  $("#addChannelTemplates").hidden = Boolean(channels.length);
   const counts = new Map();
   for (const channel of rows) counts.set(channel.platform,(counts.get(channel.platform)||0)+1);
   $("#rows").innerHTML=rows.map((c,index)=>{
@@ -984,9 +1023,11 @@ function renderRows(){
     const heading = c.platform!==rows[index-1]?.platform
       ? '<tr class="channel-group"><th colspan="9">'+pb(c.platform)+' · '+num(counts.get(c.platform))+' kênh</th></tr>' : "";
     const tags = [c.audience,c.topic,c.country,c.keywords].filter(Boolean);
+    const login = channelLoginLink(c);
     return heading+"<tr>"+
       '<td><a class="link cname" href="#ch-'+esc(c.id)+'">'+esc(c.name)+"</a>"+(c.handle?'<div class="chandle">'+esc(c.handle)+"</div>":"")+
-      (tags.length?'<div class="channel-tags">'+tags.map(esc).join(" · ")+"</div>":"")+"</td>"+
+      (tags.length?'<div class="channel-tags">'+tags.map(esc).join(" · ")+"</div>":"")+
+      (login?'<div class="channel-entry">'+login+'</div>':"")+"</td>"+
       "<td>"+pb(c.platform)+"</td>"+
       "<td>"+esc(ROLE[c.role]||c.role||"")+(c.autoPost?' <span class="auto">Đã bật lịch tự động</span>':"")+"</td>"+
       '<td class="num">'+num(c.followers)+'</td><td class="num">'+num(c.views30d)+"</td>"+
@@ -1028,7 +1069,7 @@ function renderDetail(){
     return t.items.map(i=>'<div class="req"><div class="rl"><span>'+esc(i.label)+'</span><b>'+num(i.have)+" / "+num(i.need)+'</b></div><div class="bar"><i class="'+(i.done?"done":"")+'" style="width:'+i.pct.toFixed(1)+'%"></i></div></div>').join("");
   }).join("");
   const compatible = products.filter(product => product.readStatus === "done" && canAttach(c, product));
-  const studio = PLATFORM_STUDIO.get(c.platform);
+  const login = channelLoginLink(c);
   const affSection = ["content_aff","aff"].includes(c.role) && Object.hasOwn(AFF_PLATFORMS, c.platform)
     ? '<h2 class="sec">Sản phẩm phù hợp</h2><div class="doc">' + (compatible.length
       ? '<ul>' + compatible.map(product => "<li>" + productLink(product) + "</li>").join("") + "</ul>"
@@ -1038,7 +1079,7 @@ function renderDetail(){
       "<h1>"+esc(c.name)+'</h1><div class="meta">'+esc(c.kind||"")+" · "+esc(ROLE[c.role]||"")+(c.handle?" · "+esc(c.handle):"")+
       ((c.url||"").indexOf("https://")===0?' · <a class="link" href="'+esc(c.url)+'" target="_blank" rel="noopener">Mở kênh</a>':"")+"</div></div>"+
       '<div class="sp"><a class="btn sm" href="#channels">← Danh sách</a><button class="btn sm" data-act="edit" data-id="'+esc(c.id)+'">Sửa kênh</button><button class="btn pri sm" data-act="qnew" data-ch="'+esc(c.id)+'">Lên lịch bài</button></div></div>'+
-    (studio ? '<div class="box" style="margin-bottom:14px"><div class="data-actions"><a class="btn" href="'+studio[1]+'" target="_blank" rel="noopener noreferrer">Mở '+studio[0]+'</a></div><p class="tiny muted">Đăng nhập hoặc chuyển tài khoản trên nền tảng. Tự đăng từ Patrick Tech cần quyền đăng bài qua API riêng của kênh.</p></div>' : "")+
+    (login ? '<div class="box" style="margin-bottom:14px"><div class="data-actions">'+login+'</div><p class="tiny muted">Nền tảng mở bằng phiên đăng nhập của trình duyệt. Nếu có nhiều tài khoản, hãy chọn đúng kênh trên nền tảng.</p></div>' : "")+
     '<div class="tiles" style="margin-bottom:14px">'+
       '<div class="tile"><div class="k">Follower</div><div class="v">'+num(c.followers)+'</div><div class="s">view 30 ngày: '+num(c.views30d)+"</div></div>"+
       '<div class="tile"><div class="k">Bài 30 ngày</div><div class="v">'+num(sum30)+'</div><div class="s">trung bình '+(sum30/30).toFixed(1).replace(".",",")+" bài/ngày</div></div>"+
@@ -1436,6 +1477,9 @@ document.addEventListener("click",async e=>{
 
 });
 $("#addBtn").addEventListener("click",()=>openForm(null));
+$("#addChannelTemplates").addEventListener("click", () => {
+  if (!channels.length) commit({...data, channels: channelTemplates()});
+});
 $("#addPostBtn").addEventListener("click",()=>openQForm(null,current.view==="channel"?current.id:null));
 $("#addContentBtn").addEventListener("click",()=>openCForm(null));
 [["#ov",()=>{editing=null}],["#ovQ",()=>{editingQ=null}],["#ovC",()=>{editingC=null}]].forEach(([sel,fn])=>{
@@ -1800,7 +1844,8 @@ function connectArtifact() {
   Promise.resolve().then(() => window.claude.use("db")).then(db => {
     if (!db) return;
     artifactDB = db;
-    setData({...emptyState(), channels: []});
+    document.documentElement.dataset.dataMode = "workspace";
+    setData(emptyState());
     $("#stateBanner").textContent = "Đang dùng kho dữ liệu của Claude Artifact.";
     $("#importData").disabled = true;
     Object.entries(cloudNames).forEach(([key, name]) => {
@@ -1977,37 +2022,74 @@ $("#workerFile").onchange = async event => {
 };
 
 /* END AFF AND WORKER */
+const localBanner = $("#stateBanner").innerHTML;
+function closeDataView() {
+  delete document.documentElement.dataset.workspaceRole;
+  document.documentElement.dataset.dataMode = "closed";
+  setData(emptyState());
+  rawData = null;
+  try {
+    $("#openLocalData").textContent = localStorage.getItem(LS) === null ? "Dùng trên thiết bị" : "Mở dữ liệu trên thiết bị";
+  } catch {
+    $("#openLocalData").textContent = "Dùng trên thiết bị";
+  }
+}
+
+async function beforeDataSwitch() {
+  if (workerFolder) await $("#workerStop").onclick();
+  for (const id of ["ov","ovQ","ovC"]) $("#"+id).hidden=true;
+  for (const id of ["affDialog", "platformPostDialog"]) {
+    if ($("#"+id).open) $("#"+id).close();
+  }
+  for (const id of ["tiles","pgrid","roleMatrix","alerts","rows","chDetail","queueGroups","logRows","contentGrid",
+    "moneyList","productList","productDetail","workerRuns","qChannels","q_channel","generateChoices","previewPosts"]) {
+    $("#"+id).replaceChildren();
+  }
+  for (const id of ["form","formQ","formC","productAdd"]) $("#"+id).reset();
+  for (const id of ["platformPostAccount","platformPostMedia","platformPostSound","platformPostStatus","productAddResult"]) {
+    $("#"+id).textContent = "";
+  }
+  $("#platformPostText").value = "";
+  $("#previewScript").value = "";
+  editing=editingQ=editingC=generation=null;
+  for (const id of [...Object.keys(classifiers),"filterKeyword"]) $("#"+id).value="";
+  filterP=filterS=filterR="all";
+}
+
 window.addEventListener("hashchange",route);
+$("#openLocalData").onclick = openLocalData;
+$("#hideLocal").onclick = async () => {
+  await beforeDataSwitch();
+  closeDataView();
+  $("#openLocalData").focus();
+};
 route();
-boot();
-connectArtifact();
+if (window.claude?.use) {
+  openLocalData();
+  connectArtifact();
+} else {
+  closeDataView();
+}
 if (!window.claude?.use && window.initWorkspacePanel) {
   $("#workspaceBtn").hidden = false;
-  const localBanner = $("#stateBanner").innerHTML;
-  const decodeLocal = () => rawData ? readData(rawData) : null;
+  $("#dataStartHint").hidden = false;
   workspaceApp = window.initWorkspacePanel({
-    localSnapshot: decodeLocal,
-    beforeSwitch: async () => {
-      if (workerFolder) await $("#workerStop").onclick();
-      for (const id of ["ov","ovQ","ovC"]) $("#"+id).hidden=true;
-      if ($("#affDialog").open) $("#affDialog").close();
-      editing=editingQ=editingC=null;
-      for (const id of [...Object.keys(classifiers),"filterKeyword"]) $("#"+id).value="";
-      filterP=filterS=filterR="all";
+    localSnapshot: () => {
+      const raw = localStorage.getItem(LS);
+      return raw === null ? null : readData(raw);
     },
+    beforeSwitch: beforeDataSwitch,
     preview: snapshot => { setData(snapshot); renderAll(); },
     apply: (snapshot, member) => {
       const banner = $("#stateBanner");
       banner.dataset.error = "false";
       if (member) {
+        document.documentElement.dataset.dataMode = "workspace";
         document.documentElement.dataset.workspaceRole = member.role;
         banner.textContent = member.name + " · " + ({owner:"Chủ workspace",editor:"Chỉnh sửa",viewer:"Chỉ xem"}[member.role]);
-        setData(snapshot ? readData(JSON.stringify(snapshot)) : {...emptyState(), channels:[]});
+        setData(snapshot ? readData(JSON.stringify(snapshot)) : emptyState());
       } else {
-        delete document.documentElement.dataset.workspaceRole;
-        banner.innerHTML = localBanner;
-        rawData = localStorage.getItem(LS);
-        setData(decodeLocal() || emptyState());
+        closeDataView();
       }
       renderAll();
       scheduleWorkerSync();

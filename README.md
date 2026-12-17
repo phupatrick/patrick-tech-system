@@ -1,6 +1,6 @@
 # Patrick Tech · Quản lý kênh
 
-Ứng dụng web quản lý các kênh Facebook, TikTok, YouTube, Threads và X. Có lịch đăng, kho nội dung, nhật ký và bảng theo dõi tiến độ kiếm tiền. Sáu ô kênh ban đầu theo sơ đồ Patrick Tech, chưa điền tài khoản.
+Ứng dụng web quản lý các kênh Facebook, TikTok, YouTube, Threads và X. Có lịch đăng, kho nội dung, nhật ký và bảng theo dõi tiến độ kiếm tiền.
 
 ## Mở ứng dụng
 
@@ -17,6 +17,8 @@ Mở **Dữ liệu → Cài ứng dụng** trong trình duyệt hỗ trợ PWA. 
 ## Sử dụng
 
 - Mở **Kênh → Sửa** để nhập thông tin, số liệu, đối tượng, chủ đề, quốc gia và từ khóa. Danh sách chia nhóm theo nền tảng và lọc theo loại kênh cùng các trường phân loại.
+- Mỗi kênh có nút **Đăng nhập** mở trang chính thức của nền tảng trong tab mới. Trình duyệt dùng phiên hiện có. Nếu có nhiều tài khoản, chọn đúng tài khoản trên nền tảng.
+- Chọn **Mở dữ liệu trên thiết bị** để xem dữ liệu cục bộ. Nếu chưa có kênh nào, bạn có thể tự thêm kênh hoặc chọn **Thêm 6 kênh mẫu** ở tab **Kênh**. Các kênh mẫu bắt đầu với số liệu trống.
 - Trên Vercel, chọn **Đăng nhập → Tạo tài khoản** để dùng Workspace trực tuyến. Chủ workspace có thể mời thành viên bằng liên kết dùng một lần, hiệu lực 7 ngày và cấp quyền **Chỉnh sửa** hoặc **Chỉ xem**. Dữ liệu cục bộ có thể nhập vào workspace mới từ cửa sổ Workspace.
 - Tạo bài ở **Lịch đăng** hoặc dùng **Rải lịch** ở **Kho nội dung**. Giờ hẹn dùng UTC+7. Bài affiliate cần đúng loại kênh và có nhãn quảng cáo trước khi hẹn giờ.
 - Với bài đã lên lịch, chọn **Mở để đăng**, sao chép nội dung rồi mở trang chính thức của nền tảng. Kiểm tra đúng tài khoản, thêm tệp đính kèm và xác nhận trên nền tảng. Sau khi đăng thành công, chọn **Đã đăng** trong lịch để cập nhật nhật ký.

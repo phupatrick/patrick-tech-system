@@ -76,7 +76,7 @@ window.initWorkspacePanel = function initWorkspacePanel(ui) {
     $("wsImportLocal").disabled = selected?.role !== "owner" || selected.revision > 0 || saving || switching;
     $("wsJoinHint").hidden = !invitation;
     $("wsRemoteLink").href = canonical + (invitation ? "#join=" + encodeURIComponent(invitation) : "");
-    $("wsSelect").replaceChildren(new Option("Dữ liệu trên thiết bị này", ""),
+    $("wsSelect").replaceChildren(new Option("Chưa chọn workspace", ""),
       ...workspaces.map(ws => new Option(ws.name + " · " + roleNames[ws.role], ws.id)));
     $("wsSelect").value = selected?.id || "";
     $("wsSelect").disabled = saving || switching;
@@ -337,11 +337,11 @@ window.initWorkspacePanel = function initWorkspacePanel(ui) {
     await navigator.clipboard.writeText($("wsInviteLink").value);
     notice("Đã sao chép liên kết mời.");
   });
-  $("wsImportLocal").onclick = () => {
+  $("wsImportLocal").onclick = () => run(() => {
     const snapshot = ui.localSnapshot();
     if (!snapshot) return notice("Trình duyệt này chưa có dữ liệu đã lưu.", true);
     if (confirm("Sao chép dữ liệu đang lưu trên thiết bị vào workspace này? Thành viên có quyền truy cập sẽ xem được dữ liệu.")) save(snapshot);
-  };
+  });
   $("wsDraftDownload").onclick = () => {
     if (!draft) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify({version: 1, ...draft}, null, 2)], {type: "application/json"}));
