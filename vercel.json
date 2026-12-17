@@ -5,6 +5,10 @@
   "buildCommand": null,
   "installCommand": "npm ci --omit=dev",
   "regions": ["sin1"],
+  "rewrites": [
+    { "source": "/api/auth/:group/:action", "destination": "/api/auth-handler?ptcAuthPath=:group/:action" },
+    { "source": "/api/auth/:action", "destination": "/api/auth-handler?ptcAuthPath=:action" }
+  ],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/(.*)", "headers": [

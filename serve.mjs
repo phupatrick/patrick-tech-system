@@ -23,7 +23,7 @@ createServer(async (request, response) => {
   if (path === "/api/workspace" || path.startsWith("/api/auth/")) {
     try {
       const {default: handler} = path === "/api/workspace"
-        ? await import("./api/workspace.js") : await import("./api/auth/[...path].js");
+        ? await import("./api/workspace.js") : await import("./api/auth-handler.js");
       await handler(request, response);
     } catch (error) {
       console.error("Local request:", error.code || error.name);

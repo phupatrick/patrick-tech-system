@@ -1,5 +1,5 @@
 import {toNodeHandler} from "better-auth/node";
-import {appOrigin, authAvailable, getAuth, turnstileAvailable} from "../../server/auth.js";
+import {appOrigin, authAvailable, getAuth, turnstileAvailable} from "./auth.js";
 
 const protectedPaths = new Set(["/api/auth/sign-in/email", "/api/auth/sign-up/email"]);
 
