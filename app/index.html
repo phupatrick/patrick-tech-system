@@ -7,7 +7,7 @@
 <meta name="description" content="Quản lý kênh, lịch đăng, kho nội dung và tiến độ kiếm tiền cho Patrick Tech.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1824">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3i224LIUaHzJaytUx62o0byB8l7od1zHXGY11RUYNZw='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3i224LIUaHzJaytUx62o0byB8l7od1zHXGY11RUYNZw=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -224,6 +224,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
 .aff-dialog fieldset { margin: 10px 0; border: 1px solid var(--line2); border-radius: var(--r); }
 .aff-dialog .f { margin: 8px 0; }
 .aff-dialog textarea { min-height: 96px; }
+.workspace-panel { max-width: 620px; }
+.workspace-panel h2, .workspace-panel h3 { margin: 0; }
+.workspace-panel section { border-top: 1px solid var(--line); padding: 12px 0; margin-top: 12px; }
+.workspace-panel form { display: grid; gap: 8px; margin-bottom: 12px; }
+.workspace-panel .data-actions { align-items: center; }
+.workspace-panel .data-actions h2 { margin-right: auto; }
+.workspace-list { padding: 0; list-style: none; }
+.workspace-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.workspace-list strong { margin-right: auto; }
+select.ws-select { padding: 7px 10px; max-width: 100%; }
+#workspaceBtn { max-width: min(44vw, 220px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wsNotice[data-error="true"] { color: var(--bad); }
+.channel-classifiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); margin: 10px 0; gap: 8px; }
+.channel-group th { color: var(--ink); font-size: 13px; text-transform: none; border-top: 1px solid var(--line); }
+.channel-tags { color: var(--ink2); margin-top: 4px; font-size: 12px; }
+html[data-workspace-role="viewer"] :is(#addBtn, #addPostBtn, #addContentBtn, #workerPair, #workerExport,
+  #workerImport, #importData, #productAdd, #rereadProduct, #generateProduct, #productEdit button,
+  [data-act="edit"], [data-act="del"], [data-act="plus"], [data-act="minus"],
+  [data-act="qnew"], [data-act="qedit"], [data-act="qdel"], [data-act="qdone"],
+  [data-act="dplus"], [data-act="dminus"], [data-act="cspread"], [data-act="cedit"], [data-act="cdel"]) { display: none !important; }
 #previewScript { min-height: 180px; }
 #agentBrief { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 600px) { nav.tabs .wrap { flex-wrap: wrap; } .tab { padding: 9px; } }
@@ -238,6 +258,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><path d="M9 23V9h7a4.5 4.5 0 0 1 0 9h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="2.2" fill="currentColor"/></svg>
       <span>Patrick Tech · Quản lý kênh<small>Facebook · YouTube · TikTok · Threads · X</small></span>
     </div>
+    <button class="btn" id="workspaceBtn" hidden>Đăng nhập</button>
     <button class="btn gh" id="themeBtn">Giao diện</button>
     <button class="btn" id="addPostBtn">Lên lịch bài</button>
     <button class="btn pri" id="addBtn">+ Thêm kênh</button>
@@ -275,6 +296,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
 
   <section class="view" id="view-channels" hidden>
     <div class="filters" id="filters"></div>
+    <div class="channel-classifiers">
+      <label class="f">Đối tượng<select id="filterAudience"><option value="">Tất cả</option></select></label>
+      <label class="f">Chủ đề<select id="filterTopic"><option value="">Tất cả</option></select></label>
+      <label class="f">Quốc gia<select id="filterCountry"><option value="">Tất cả</option></select></label>
+      <label class="f">Từ khóa<input id="filterKeyword" type="search" placeholder="Tìm từ khóa hoặc tên kênh"></label>
+    </div>
     <div class="tablewrap">
       <table style="min-width:980px">
         <thead><tr>
@@ -388,6 +415,62 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
     </div>
   </section>
 </main>
+<dialog class="aff-dialog workspace-panel" id="workspaceDialog" aria-labelledby="wsTitle">
+  <div class="data-actions">
+    <h2 id="wsTitle">Tài khoản và workspace</h2>
+    <button class="btn" type="button" id="wsClose">Đóng</button>
+  </div>
+  <p id="wsNotice" role="status"></p>
+  <p id="wsOffline" hidden>Workspace trực tuyến dùng bản <a class="link" id="wsRemoteLink" href="https://patrick-tech-system.vercel.app/">Patrick Tech trên Vercel</a>.</p>
+  <section id="wsAuth" hidden>
+    <p id="wsJoinHint" hidden>Đăng nhập hoặc tạo tài khoản để nhận lời mời vào workspace.</p>
+    <form id="wsAuthForm">
+      <label class="f" id="wsNameRow" hidden>Tên hiển thị<input name="name" id="wsDisplayName" maxlength="80" autocomplete="name"></label>
+      <label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
+      <label class="f">Mật khẩu<input type="password" name="password" id="wsPassword" maxlength="128" autocomplete="current-password" required></label>
+      <div id="wsTurnstile"></div>
+      <div class="data-actions"><button class="btn pri" type="submit" id="wsAuthSubmit">Đăng nhập</button>
+        <button class="btn" type="button" id="wsModeSwitch">Tạo tài khoản</button></div>
+    </form>
+    <button class="btn" type="button" id="wsGoogle">Đăng nhập Google</button>
+    <p id="wsGoogleHint" class="muted tiny" hidden>Google chưa được cấu hình trên bản này.</p>
+  </section>
+  <section id="wsOnline" hidden>
+    <div class="data-actions">
+      <strong id="wsEmailDisplay"></strong>
+      <button class="btn sm" type="button" id="wsLogout">Đăng xuất</button>
+    </div>
+    <p><label class="f">Workspace đang dùng<select id="wsSelect" class="ws-select"></select></label></p>
+    <form id="wsCreateForm">
+      <label class="f">Tên workspace mới<input name="workspaceName" maxlength="80" required></label>
+      <div class="data-actions"><button class="btn" type="submit">Tạo workspace</button></div>
+    </form>
+    <form id="wsJoinForm">
+      <label class="f">Link hoặc mã mời<input name="token" maxlength="512" required></label>
+      <div class="data-actions"><button class="btn" type="submit">Tham gia workspace</button></div>
+    </form>
+    <div id="wsShared" hidden>
+      <button class="btn" id="wsImportLocal">Sao chép dữ liệu từ thiết bị</button>
+      <button class="btn" id="wsDraftDownload" hidden>Tải bản chưa lưu</button>
+      <div id="wsOwner" hidden>
+        <section>
+          <h3>Thành viên và lời mời</h3>
+          <ul class="workspace-list" id="wsMemberList"></ul>
+          <form id="wsInviteForm">
+            <label class="f">Quyền người được mời<select name="role"><option value="editor">Chỉnh sửa</option><option value="viewer">Chỉ xem</option></select></label>
+            <div class="data-actions"><button class="btn" type="submit">Tạo liên kết mời</button></div>
+          </form>
+          <div class="f" id="wsInviteOutput" hidden>
+            <label for="wsInviteLink">Liên kết dùng một lần</label>
+            <input id="wsInviteLink" readonly>
+            <div class="data-actions"><button class="btn" id="wsCopyInvite">Sao chép liên kết</button></div>
+          </div>
+          <ul class="workspace-list" id="wsInviteList"></ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</dialog>
 <dialog class="aff-dialog" id="affDialog" aria-labelledby="affDialogTitle">
   <div class="data-actions"><h2 id="affDialogTitle" class="sec">Tạo nội dung AFF</h2>
     <button class="btn" type="button" id="closeGenerate">Đóng</button></div>
