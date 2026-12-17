@@ -26,6 +26,12 @@ Worker chọn tối đa một bài mỗi kênh trong một lượt. Một bài �
 
 Để chuẩn bị cho lần bật đăng thật sau này, sao chép `.env.example` thành `.env` và điền bằng trình quản lý mật khẩu. Quy ước `PTC_<ID_KÊNH>_TOKEN` và `PTC_<ID_KÊNH>_ACTOR_ID`, chữ hoa và đổi dấu gạch thành gạch dưới. Facebook có `GRAPH_VERSION` tùy chọn. YouTube yêu cầu `PRIVACY`, `MADE_FOR_KIDS` và xác nhận `AUDITED=true` khi dùng chế độ công khai hoặc không công khai có link. Cấu hình ở tài khoản API cần khớp với kênh. Token chỉ được đọc từ `.env`, không đưa vào app, kho GitHub, Vercel, inbox hoặc outbox.
 
+## Chọn nhạc khi đăng TikTok
+
+Trong lịch đăng, **Nhạc TikTok** lưu tên hoặc link âm thanh tham khảo. Khi đăng thủ công trong TikTok, mở **Thêm âm thanh** để chọn bản đang thịnh hành nếu phù hợp và để nhạc nền nhỏ hơn lời thoại. Có thể giữ giọng đọc hoặc âm thanh gốc có quyền sử dụng nếu không chọn nhạc. [Hướng dẫn thêm nhạc của TikTok](https://developers.tiktok.com/docs/en/content-posting-api-get-started)
+
+Với bài AFF hoặc quảng bá, ưu tiên nhạc được phép tại Việt Nam trong [Thư viện nhạc thương mại](https://ads.tiktok.com/business/creativecenter/music/playList/pc/en). Bật nhãn nội dung thương mại và gắn sản phẩm khi có trong TikTok. [Hướng dẫn nhạc thương mại](https://ads.tiktok.com/resources/help/article/how-to-use-the-commercial-music-library) · [Nhãn nội dung](https://support.tiktok.com/en/business-and-creator/creator-and-business-accounts/promoting-a-brand-product-or-service)
+
 ## Hiện trạng API
 
 Đối chiếu tài liệu chính thức ngày 2026-12-17. Các adapter được kiểm thử bằng HTTP giả lập.
