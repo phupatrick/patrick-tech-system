@@ -16,11 +16,14 @@ Mở **Dữ liệu → Cài ứng dụng** trong trình duyệt hỗ trợ PWA. 
 
 ## Sử dụng
 
-- Mở **Kênh** và chọn **Sửa** để điền thông tin, số liệu và đánh dấu đã đăng nhập trên nền tảng.
+- Mở **Kênh → Sửa** để nhập thông tin, số liệu, đối tượng, chủ đề, quốc gia và từ khóa. Danh sách chia nhóm theo nền tảng và lọc theo loại kênh cùng các trường phân loại.
+- Trên Vercel, chọn **Đăng nhập → Tạo tài khoản** để dùng Workspace trực tuyến. Chủ workspace có thể mời thành viên bằng liên kết dùng một lần, hiệu lực 7 ngày và cấp quyền **Chỉnh sửa** hoặc **Chỉ xem**. Dữ liệu cục bộ có thể nhập vào workspace mới từ cửa sổ Workspace.
 - Tạo bài ở **Lịch đăng** hoặc dùng **Rải lịch** ở **Kho nội dung**. Giờ hẹn dùng UTC+7. Bài affiliate cần đúng loại kênh và có nhãn quảng cáo trước khi hẹn giờ.
-- Đăng bài trên nền tảng, rồi chọn **Đã đăng** trong lịch để cập nhật nhật ký.
+- Với bài đã lên lịch, chọn **Mở để đăng**, sao chép nội dung rồi mở trang chính thức của nền tảng. Kiểm tra đúng tài khoản, thêm tệp đính kèm và xác nhận trên nền tảng. Sau khi đăng thành công, chọn **Đã đăng** trong lịch để cập nhật nhật ký.
 - Mở **Dữ liệu** để xuất hoặc nhập bản sao JSON. Mỗi tên miền và hồ sơ trình duyệt có kho cục bộ riêng. Tệp sao lưu giúp chuyển dữ liệu giữa các bản.
 
 ## Triển khai
 
-GitHub Pages xuất bản thư mục `app/` từ nhánh `main` qua GitHub Actions. Vercel dùng cùng thư mục theo `vercel.json`. Mã nguồn công khai chỉ chứa chương trình và các ô kênh trống. Bản này dùng dữ liệu cục bộ, thao tác đăng thủ công và số liệu nhập tay.
+GitHub Pages xuất bản thư mục `app/` từ nhánh `main` qua GitHub Actions. Vercel phục vụ cùng giao diện và API Workspace. Workspace dùng PostgreSQL (`DATABASE_URL`, `PTC_AUTH_SECRET`). Đăng nhập Google cần `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` và callback `/api/auth/callback/google`. Cloudflare Turnstile xác minh form email khi đã có cả `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY`.
+
+[Worker ptc-poster](ptc-poster/README.md) dùng API chính thức với thông tin cấp quyền riêng cho từng nền tảng. Chế độ mặc định là dry-run. Phiên đăng nhập ở trang nền tảng có thể được trình duyệt giữ lại cho lần đăng thủ công tiếp theo.
