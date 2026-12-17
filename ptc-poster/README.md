@@ -16,7 +16,7 @@ Lệnh `run --loop` chạy liên tục trong terminal. Dừng bằng Ctrl+C. Ch�
 ## Kết nối app và web
 
 1. Mở **Dữ liệu → Worker đăng bài → Chọn thư mục worker**, chọn thư mục `ptc-poster` trong Chrome hoặc Edge trên máy chạy worker. Giữ tab mở để đồng bộ thay đổi và kết quả. Có thể dùng **Xuất queue.json** vào `inbox/` và **Nhập results.jsonl** từ `outbox/` ở trình duyệt khác.
-2. Sau khi đọc và duyệt bài, chọn **Đã hẹn giờ**, bật tự đăng trên bài lẫn kênh và xác nhận kênh đã kết nối. Tệp video đặt trong `inbox/media/`. Ghi chính xác tên tệp vào bài.
+2. Sau khi đọc và duyệt bài, chọn **Đã hẹn giờ**, bật tự đăng trên bài lẫn kênh và chọn **Đưa kênh vào danh sách kiểm thử của worker**. Quyền đăng thật được cấu hình riêng ở phần **Cấu hình quyền**. Tệp video đặt trong `inbox/media/`. Ghi chính xác tên tệp vào bài.
 3. Chạy worker ở chế độ mặc định. Dòng `skipped` với lý do `dry-run: đủ điều kiện` chỉ xác nhận bài qua bộ lọc. Nó không đổi trạng thái bài hoặc cộng nhật ký đăng. Kết quả thật xác nhận từ API mới đổi trạng thái thành `posted` và cộng nhật ký một lần.
 4. Trước khi dừng gửi bài sang worker khi đang mở tab, chọn **Ngắt đồng bộ và dọn inbox**. Đóng tab giữ lại bản queue đã ghi lần cuối. Dừng worker nếu cần ngừng xử lý bản queue đó.
 
