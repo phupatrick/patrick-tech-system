@@ -7,7 +7,7 @@
 <meta name="description" content="Quản lý kênh, lịch đăng, kho nội dung và tiến độ kiếm tiền cho Patrick Tech.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1824">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ald0yO5kd3Kv9ngG+mf/HxJVvYenQtWsm01TusPTXyA='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zqACbcTtE5Vj0CmkCUUWsJd6HvZbagJw3Op8qtrqSwc='; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -446,6 +446,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
       <div class="f wide"><label for="q_body">Nội dung bài</label><textarea id="q_body" style="min-height:110px" placeholder="Phần chữ đăng kèm, mô tả video, hashtag..."></textarea></div>
       <div class="f"><label for="q_link">Link đính kèm</label><input id="q_link" type="url" placeholder="https://patricktechmedia.store/..."></div>
       <div class="f"><label for="q_media">Tệp video trong inbox/media</label><input id="q_media" placeholder="video-ai-01.mp4"></div>
+      <p class="f wide muted tiny" id="q_productHint" hidden></p>
       <div class="f wide"><label for="q_aff">Link affiliate (nếu có)</label><input id="q_aff" type="url" placeholder="https://..."></div>
       <div class="f wide"><div class="row"><input type="checkbox" id="q_disc"><label for="q_disc" style="font-weight:500">Đã gắn nhãn quảng cáo / tiếp thị liên kết theo quy định của nền tảng</label></div></div>
       <div class="f wide"><div class="row"><input type="checkbox" id="q_auto"><label for="q_auto" style="font-weight:500">Cho phép tự đăng bài này khi có tích hợp</label></div></div>
@@ -464,6 +465,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-o
       <div class="f"><label for="c_topic">Chủ đề</label><input id="c_topic" placeholder="Công cụ AI"></div>
       <div class="f"><label for="c_status">Trạng thái</label>
         <select id="c_status"><option value="draft">Ý tưởng</option><option value="ready">Sẵn sàng</option><option value="posted">Đã dùng</option></select></div>
+      <div class="f wide" id="savedScriptField" hidden><label for="savedScript">Kịch bản video</label><textarea id="savedScript" rows="8" readonly></textarea></div>
       <div class="f wide"><label for="c_body">Dàn ý / ghi chú sản xuất</label><textarea id="c_body" style="min-height:120px" placeholder="Video dài YouTube 8 phút → cắt 3 đoạn TikTok → 1 Reels → 1 bài Threads tóm tắt."></textarea></div>
     </div>
     <footer><span class="err" id="cErr" role="alert"></span><button type="button" class="btn" data-closec="1">Hủy</button><button type="submit" class="btn pri" id="cSave">Lưu nội dung</button></footer>
@@ -1049,6 +1051,10 @@ function openQForm(q,presetCh){
   $("#q_media").value=q?q.media||"":"";
   $("#q_aff").value=q?q.affLink||"":"";
   $("#q_aff").readOnly=!!q?.productId;
+  const product = q?.productId ? findProduct(q.productId) : null;
+  $("#q_productHint").hidden = !q?.productId;
+  $("#q_productHint").textContent = product ? "Sản phẩm: " + productName(product)
+    + (q.productAnchor ? " · Gắn sản phẩm thủ công trong app TikTok." : "") : "Sản phẩm liên kết không còn trong kho.";
   $("#q_disc").checked=!!(q&&q.disclosure);
   $("#q_auto").checked=!!(q && q.autoPost);
   $("#q_url").value=q?q.postUrl||"":"";
@@ -1153,6 +1159,15 @@ function openCForm(c){
   $("#cTitle").textContent=c?"Sửa nội dung":"Nội dung gốc mới";
   $("#c_title").value=c?c.title||"":"";$("#c_topic").value=c?c.topic||"":"";
   $("#c_status").value=c?c.status||"draft":"draft";$("#c_body").value=c?c.body||"":"";
+  const savedScript = c?.script;
+  $("#savedScriptField").hidden = !savedScript;
+  $("#savedScript").value = savedScript ? [
+    "Hook: " + savedScript.hook,
+    ...savedScript.scenes.map((scene, index) => "Cảnh " + (index + 1) + " (" + scene.seconds + " giây): "
+      + scene.visual + "\nLời đọc: " + scene.voiceover),
+    "CTA: " + savedScript.cta,
+    "Tổng: " + savedScript.durationSec + " giây"
+  ].join("\n\n") : "";
   $("#ovC").hidden=false;setTimeout(()=>$("#c_title").focus(),30);
 }
 $("#formC").addEventListener("submit",async e=>{
@@ -1488,18 +1503,18 @@ $("#affPreview").addEventListener("submit", event => {
 });
 $("#closeGenerate").onclick = () => $("#affDialog").close();
 
-const SCHEMA = {
-  channels: "platform, kind, name, handle, url, role, status, followers, views30d, watchHours, target, bestTimes, autoPost, connected, credRef, note, createdAt",
-  products: "source, url, readStatus, readError, readAt, readBy, name, price, highlights, description, imageNote, category, status, note, createdAt",
-  queue: "channelId, contentId, title, body, link, media, affLink, disclosure, scheduledAt, status, autoPost, postUrl, postedAt, error, agent, createdAt, updatedAt, productId, productAnchor",
-  content: "title, topic, body, status, createdAt, productId, script",
-  posts: "channelId, date, count",
-  runs: "at, agent, action, result"
-};
+const SCHEMA = [
+  ["channels", "platform, kind, name, handle, url, role, status, followers, views30d, watchHours, target, bestTimes, autoPost, connected, credRef, note, createdAt"],
+  ["products", "source, url, readStatus, readError, readAt, readBy, name, price, highlights, description, imageNote, category, status, note, createdAt"],
+  ["queue", "channelId, contentId, title, body, link, media, affLink, disclosure, scheduledAt, status, autoPost, postUrl, postedAt, error, agent, createdAt, updatedAt, productId, productAnchor"],
+  ["content", "title, topic, body, status, createdAt, productId, script"],
+  ["posts", "channelId, date, count"],
+  ["runs", "at, agent, action, result"]
+];
 function agentBrief() {
   return [
     "Kho Artifact Patrick Tech (cần quyền riêng của chủ dự án).",
-    ...Object.entries(SCHEMA).map(([name, fields]) => name + "/<id>: " + fields),
+    ...SCHEMA.map(([name, fields]) => name + "/<id>: " + fields),
     "Đọc sản phẩm: db_query products where readStatus == 'pending'. Chỉ mở URL HTTPS đúng nguồn đã lưu.",
     "Ghi db_write merge kèm ifVersion: name, price (chuỗi giá như trang), highlights (3–6 dòng chỉ từ trang), description (tối đa 600 ký tự), imageNote, readStatus: 'done', readAt, readBy: 'claude'.",
     "Trang không đọc được hoặc thiếu dữ liệu: readStatus: 'failed' và readError ngắn. Không suy đoán. Ghi runs/<id> {at, agent, action:'read_products', result}.",
