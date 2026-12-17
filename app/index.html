@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrick Tech · Quản lý kênh</title>
+<meta name="description" content="Quản lý kênh, lịch đăng, kho nội dung và tiến độ kiếm tiền cho Patrick Tech.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1824">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
+<script src="./install.js" defer></script>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap topin">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><path d="M9 23V9h7a4.5 4.5 0 0 1 0 9h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="2.2" fill="currentColor"/></svg>
+      <span>Patrick Tech · Quản lý kênh<small>Facebook · YouTube · TikTok · Threads · X</small></span>
+    </div>
+    <button class="btn gh" id="themeBtn">Giao diện</button>
+    <button class="btn" id="addPostBtn">Lên lịch bài</button>
+    <button class="btn pri" id="addBtn">+ Thêm kênh</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Điều hướng chính">
+  <div class="wrap">
+    <button class="tab" data-v="overview">Tổng quan</button>
+    <button class="tab" data-v="channels">Kênh</button>
+    <button class="tab" data-v="schedule">Lịch đăng</button>
+    <button class="tab" data-v="content">Kho nội dung</button>
+    <button class="tab" data-v="money">Kiếm tiền</button>
+    <button class="tab" data-v="agent">Dữ liệu</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div id="stateBanner" class="banner" role="status">Dữ liệu được lưu trên thiết bị này. Mở mục <a class="link" href="#agent">Dữ liệu</a> để sao lưu hoặc chuyển sang thiết bị khác.</div>
+
+  <!-- ===== TỔNG QUAN ===== -->
+
+  <section class="view" id="view-overview" hidden>
+    <div class="tiles" id="tiles"></div>
+    <h2 class="sec">Theo nền tảng</h2>
+    <div class="pgrid" id="pgrid"></div>
+    <h2 class="sec">Kênh theo loại</h2>
+    <div class="tablewrap"><table style="min-width:760px"><thead><tr><th>Nền tảng</th><th>Content</th><th>Content + AFF</th><th>Chuyên AFF</th><th>Khác</th></tr></thead><tbody id="roleMatrix"></tbody></table></div>
+    <h2 class="sec">Cần chú ý</h2>
+    <div class="card alist"><ul id="alerts"></ul></div>
+  </section>
+
+  <!-- ===== KÊNH ===== -->
+
+  <section class="view" id="view-channels" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="tablewrap">
+      <table style="min-width:980px">
+        <thead><tr>
+          <th>Kênh</th><th>Nền tảng</th><th>Vai trò</th>
+          <th class="num">Follower</th><th class="num">View 30 ngày</th>
+          <th>Trạng thái</th><th class="num">Bài hôm nay</th><th class="num">Chờ đăng</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="chEmpty" hidden>Chưa có kênh nào. Bấm <b>+ Thêm kênh</b> để bắt đầu.</div>
+    </div>
+    <p class="tiny muted" style="margin-top:10px">Bấm tên kênh để xem phân tích. Số follower, lượt xem và giờ xem được cập nhật thủ công.</p>
+  </section>
+
+  <!-- ===== TRANG CHI TIẾT KÊNH ===== -->
+
+  <section class="view" id="view-channel" hidden><div id="chDetail"></div></section>
+
+  <!-- ===== LỊCH ĐĂNG ===== -->
+
+  <section class="view" id="view-schedule" hidden>
+    <div class="filters" id="qfilters"></div>
+    <div id="queueGroups"></div>
+    <h2 class="sec">Nhật ký đăng 7 ngày</h2>
+    <div class="logbar">
+      <label class="tiny muted" for="logDate">Tính tới ngày</label>
+      <input type="date" id="logDate">
+      <button class="btn sm" id="todayBtn">Hôm nay</button>
+      <span class="tiny muted">Ô xanh là ngày đã đạt mục tiêu của kênh đó.</span>
+    </div>
+    <div class="tablewrap">
+      <table style="min-width:900px"><thead><tr id="logHead"></tr></thead><tbody id="logRows"></tbody></table>
+      <div class="empty" id="logEmpty" hidden>Thêm kênh trước, rồi quay lại đây.</div>
+    </div>
+  </section>
+
+  <!-- ===== KHO NỘI DUNG ===== -->
+
+  <section class="view" id="view-content" hidden>
+    <div class="banner"><span class="ic g">&#10003;</span><span>Một nội dung gốc, nhiều định dạng: viết ý tưởng ở đây rồi bấm <b>Rải lịch</b> để tạo luôn các bài cho YouTube, TikTok, Facebook, Threads và X trong hàng đợi.</span></div>
+    <h2 class="sec">Nội dung gốc<button class="btn pri sm" id="addContentBtn">+ Thêm nội dung</button></h2>
+    <div class="cgrid" id="contentGrid"></div>
+    <div class="card empty" id="contentEmpty" hidden>Chưa có nội dung nào. Bấm <b>+ Thêm nội dung</b> để lưu ý tưởng đầu tiên.</div>
+  </section>
+
+  <!-- ===== KIẾM TIỀN ===== -->
+
+  <section class="view" id="view-money" hidden>
+    <div class="banner"><span class="ic w">!</span><span><b>Mốc điều kiện thay đổi theo thời gian.</b> Số liệu dưới đây là mốc công khai tại ngày 14/12/2026; nền tảng có thể sửa bất cứ lúc nào, nên luôn đối chiếu trong YouTube Studio, TikTok Creator Tools, Meta Business Suite và X Creator Studio trước khi đăng ký.</span></div>
+    <div id="moneyList"></div>
+  </section>
+
+  <!-- ===== AGENT ===== -->
+
+  <section class="view" id="view-agent" hidden>
+    <h2 class="sec">Dữ liệu và cài đặt</h2>
+    <div class="doc">
+      <h3>Sao lưu và chuyển thiết bị</h3>
+      <p>Tệp JSON chứa kênh, lịch đăng, kho nội dung và nhật ký. Chỉ lưu bản sao ở nơi bạn tin cậy.</p>
+      <div class="data-actions">
+        <button class="btn pri" id="exportData">Xuất bản sao</button>
+        <button class="btn" id="importData">Nhập bản sao</button>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="data-status" id="dataStatus" role="status"></p>
+    </div>
+    <div class="doc">
+      <h3>Cài ứng dụng</h3>
+      <p id="installHelp">Dùng mục cài đặt ứng dụng trong trình duyệt để mở Patrick Tech từ biểu tượng riêng.</p>
+      <button class="btn" id="installApp" hidden>Cài ứng dụng</button>
+    </div>
+    <div class="doc">
+      <h3>Đăng bài trên nền tảng</h3>
+      <p>Lên lịch và duyệt nội dung tại đây. Khi đến giờ, đăng trên nền tảng, sau đó chọn «Đã đăng» để cập nhật nhật ký. Bản này lưu dữ liệu trên thiết bị và hỗ trợ quy trình đăng thủ công.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ===== MODAL KÊNH ===== -->
+<div class="ov" id="ov" hidden>
+  <form class="dlg" id="form">
+    <header><h3 id="dlgTitle">Thêm kênh</h3><button type="button" class="btn gh sm" data-close="1">Đóng</button></header>
+    <div class="body">
+      <div class="f"><label for="f_platform">Nền tảng</label>
+        <select id="f_platform"><option value="facebook">Facebook</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="threads">Threads</option><option value="x">X</option></select></div>
+      <div class="f"><label for="f_kind">Loại kênh</label>
+        <select id="f_kind"><option>Hồ sơ cá nhân</option><option>Trang (Page)</option><option>Nhóm (Group)</option><option>Kênh</option><option>Tài khoản doanh nghiệp</option></select></div>
+      <div class="f wide"><label for="f_name">Tên hiển thị</label><input id="f_name" placeholder="Ví dụ: Patrick Tech" required></div>
+      <div class="f"><label for="f_handle">Tên người dùng / handle</label><input id="f_handle" placeholder="@patricktech"></div>
+      <div class="f"><label for="f_url">Đường dẫn kênh</label><input id="f_url" type="url" placeholder="https://..."></div>
+      <div class="f"><label for="f_role">Vai trò</label>
+        <select id="f_role"><option value="content">Content — nội dung, kiếm tiền từ view</option><option value="content_aff">Content + AFF — nội dung kèm link affiliate</option><option value="aff">Chuyên AFF — kênh chuyên affiliate</option><option value="business">Bán hàng thương hiệu (Page doanh nghiệp)</option><option value="support">Hỗ trợ &amp; chăm sóc</option></select></div>
+      <div class="f"><label for="f_status">Trạng thái</label>
+        <select id="f_status"><option value="active">Đang chạy</option><option value="building">Đang xây</option><option value="paused">Tạm dừng</option><option value="limited">Bị hạn chế</option></select></div>
+      <div class="f"><label for="f_followers">Follower / Subscriber</label><input id="f_followers" type="number" min="0" step="1" value="0"></div>
+      <div class="f"><label for="f_views">View 30 ngày gần nhất</label><input id="f_views" type="number" min="0" step="1" value="0"></div>
+      <div class="f"><label for="f_watch">Giờ xem hợp lệ (YouTube, 365 ngày)</label><input id="f_watch" type="number" min="0" step="1" value="0"></div>
+      <div class="f"><label for="f_target">Mục tiêu bài/ngày</label><input id="f_target" type="number" min="0" max="50" step="1" value="2"></div>
+      <div class="f wide"><label for="f_times">Khung giờ đăng ưa thích</label><input id="f_times" placeholder="08:00, 20:00"></div>
+      <div class="f wide"><div class="row"><input type="checkbox" id="f_conn"><label for="f_conn" style="font-weight:500">Đã đăng nhập trên nền tảng (tự xác nhận)</label></div></div>
+      <div class="f wide"><label for="f_cred">Nơi lưu thông tin đăng nhập <span class="muted" style="font-weight:400">(chỉ ghi tên nơi lưu, ví dụ "Bitwarden – mục TikTok Patrick". Không ghi mật khẩu)</span></label><input id="f_cred" placeholder="Trình quản lý mật khẩu – tên mục"></div>
+      <div class="f wide"><div class="row"><input type="checkbox" id="f_auto"><label for="f_auto" style="font-weight:500">Cho phép tự đăng khi có tích hợp</label></div></div>
+      <div class="f wide"><label for="f_note">Ghi chú <span class="muted" style="font-weight:400">(định hướng nội dung, lưu ý chính sách, nơi lưu thông tin truy cập — không ghi mật khẩu)</span></label><textarea id="f_note"></textarea></div>
+    </div>
+    <footer><span class="err" id="formErr" role="alert"></span><button type="button" class="btn" data-close="1">Hủy</button><button type="submit" class="btn pri" id="saveBtn">Lưu kênh</button></footer>
+  </form>
+</div>
+
+<!-- ===== MODAL BÀI ĐĂNG ===== -->
+<div class="ov" id="ovQ" hidden>
+  <form class="dlg" id="formQ">
+    <header><h3 id="qTitle">Lên lịch bài</h3><button type="button" class="btn gh sm" data-closeq="1">Đóng</button></header>
+    <div class="body">
+      <div class="f wide" id="qChannelsWrap"><label>Đăng lên kênh</label><div class="picks" id="qChannels"></div></div>
+      <div class="f wide" id="qChannelOneWrap" hidden><label for="q_channel">Kênh</label><select id="q_channel"></select></div>
+      <div class="f"><label for="q_when">Ngày giờ đăng (UTC+7)</label><input id="q_when" type="datetime-local"></div>
+      <div class="f"><label for="q_status">Trạng thái</label>
+        <select id="q_status"><option value="draft">Nháp</option><option value="scheduled">Đã hẹn giờ</option><option value="posted">Đã đăng</option><option value="failed">Lỗi</option><option value="skipped">Bỏ qua</option></select></div>
+      <div class="f wide"><label for="q_title">Tiêu đề / hook</label><input id="q_title" placeholder="5 phút dựng workflow AI viết content" required></div>
+      <div class="f wide"><label for="q_body">Nội dung bài</label><textarea id="q_body" style="min-height:110px" placeholder="Phần chữ đăng kèm, mô tả video, hashtag..."></textarea></div>
+      <div class="f"><label for="q_link">Link đính kèm</label><input id="q_link" type="url" placeholder="https://patricktechmedia.store/..."></div>
+      <div class="f"><label for="q_media">Tư liệu (ghi chú)</label><input id="q_media" placeholder="video-ai-01.mp4, thumbnail xong"></div>
+      <div class="f wide"><label for="q_aff">Link affiliate (nếu có)</label><input id="q_aff" type="url" placeholder="https://..."></div>
+      <div class="f wide"><div class="row"><input type="checkbox" id="q_disc"><label for="q_disc" style="font-weight:500">Đã gắn nhãn quảng cáo / tiếp thị liên kết theo quy định của nền tảng</label></div></div>
+      <div class="f wide"><div class="row"><input type="checkbox" id="q_auto"><label for="q_auto" style="font-weight:500">Cho phép tự đăng bài này khi có tích hợp</label></div></div>
+      <div class="f wide" id="q_resultWrap" hidden><label for="q_url">Link bài đã đăng</label><input id="q_url" type="url" placeholder="https://..."></div>
+    </div>
+    <footer><span class="err" id="qErr" role="alert"></span><button type="button" class="btn" data-closeq="1">Hủy</button><button type="submit" class="btn pri" id="qSave">Lưu bài</button></footer>
+  </form>
+</div>
+
+<!-- ===== MODAL NỘI DUNG ===== -->
+<div class="ov" id="ovC" hidden>
+  <form class="dlg" id="formC">
+    <header><h3 id="cTitle">Nội dung gốc</h3><button type="button" class="btn gh sm" data-closec="1">Đóng</button></header>
+    <div class="body">
+      <div class="f wide"><label for="c_title">Tiêu đề nội dung</label><input id="c_title" placeholder="So sánh Claude và ChatGPT cho dân văn phòng" required></div>
+      <div class="f"><label for="c_topic">Chủ đề</label><input id="c_topic" placeholder="Công cụ AI"></div>
+      <div class="f"><label for="c_status">Trạng thái</label>
+        <select id="c_status"><option value="draft">Ý tưởng</option><option value="ready">Sẵn sàng</option><option value="posted">Đã dùng</option></select></div>
+      <div class="f wide"><label for="c_body">Dàn ý / ghi chú sản xuất</label><textarea id="c_body" style="min-height:120px" placeholder="Video dài YouTube 8 phút → cắt 3 đoạn TikTok → 1 Reels → 1 bài Threads tóm tắt."></textarea></div>
+    </div>
+    <footer><span class="err" id="cErr" role="alert"></span><button type="button" class="btn" data-closec="1">Hủy</button><button type="submit" class="btn pri" id="cSave">Lưu nội dung</button></footer>
+  </form>
+</div>
+
+
+</body>
+</html>

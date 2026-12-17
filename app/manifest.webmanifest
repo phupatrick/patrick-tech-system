@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Patrick Tech · Quản lý kênh",
+  "short_name": "Patrick Tech",
+  "description": "Quản lý kênh, lịch đăng và kho nội dung Patrick Tech",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#0f1824",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
